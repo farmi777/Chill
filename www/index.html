@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0e1a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Ambient Dashboard · @farmideveloper</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/Sortable.min.js"></script>
+</head>
+<body>
+
+<canvas id="scene-canvas"></canvas>
+<div class="scene-overlay"></div>
+
+<main id="app" class="app">
+  <header class="app-header">
+    <div class="brand">ambient<span>.</span></div>
+    <button id="btn-settings" class="icon-btn glass" aria-label="Настройки">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </header>
+
+  <div id="bento-grid" class="bento-grid">
+
+    <!-- Weather -->
+    <article class="widget glass" data-widget="weather" id="w-weather">
+      <div class="widget-head">
+        <span class="widget-title">Погода</span>
+        <button class="mode-badge" id="weather-mode-badge" title="Переключить реальную / ручную погоду">Авто</button>
+      </div>
+      <div class="weather-body">
+        <div class="weather-main">
+          <span class="weather-icon" id="weather-icon">☀️</span>
+          <span class="weather-temp" id="weather-temp">—</span>
+        </div>
+        <div class="weather-city" id="weather-city">Москва</div>
+        <div class="weather-desc" id="weather-desc">Загрузка...</div>
+        <div class="weather-meta">
+          <span id="weather-wind">Ветер —</span>
+          <span id="weather-humidity">Влажн. —</span>
+        </div>
+      </div>
+    </article>
+
+    <!-- Clock -->
+    <article class="widget glass" data-widget="clock" id="w-clock">
+      <div class="widget-head">
+        <span class="widget-title">Время</span>
+        <select id="clock-style" class="mini-select">
+          <option value="digital">Цифры</option>
+          <option value="flip">Flip</option>
+          <option value="analog">Стрелки</option>
+        </select>
+      </div>
+      <div class="clock-body">
+        <div id="clock-digital" class="clock-view">
+          <div class="clock-time"><span id="cl-h">00</span><span class="cl-colon">:</span><span id="cl-m">00</span></div>
+          <div class="clock-date" id="cl-date">—</div>
+        </div>
+        <div id="clock-flip" class="clock-view" style="display:none">
+          <div class="flip-row">
+            <div class="flip-card"><span id="fh-h">0</span></div>
+            <div class="flip-card"><span id="fh-h2">0</span></div>
+            <div class="flip-sep">:</div>
+            <div class="flip-card"><span id="fh-m">0</span></div>
+            <div class="flip-card"><span id="fh-m2">0</span></div>
+          </div>
+          <div class="clock-date" id="fl-date">—</div>
+        </div>
+        <div id="clock-analog" class="clock-view" style="display:none">
+          <svg viewBox="0 0 100 100" class="analog-svg">
+            <circle cx="50" cy="50" r="46" class="analog-face"/>
+            <line x1="50" y1="8" x2="50" y2="14" class="analog-tick"/>
+            <line x1="92" y1="50" x2="86" y2="50" class="analog-tick"/>
+            <line x1="50" y1="92" x2="50" y2="86" class="analog-tick"/>
+            <line x1="8" y1="50" x2="14" y2="50" class="analog-tick"/>
+            <line x1="50" y1="50" x2="50" y2="26" class="analog-hour" id="a-hour"/>
+            <line x1="50" y1="50" x2="50" y2="18" class="analog-min" id="a-min"/>
+            <line x1="50" y1="54" x2="50" y2="14" class="analog-sec" id="a-sec"/>
+            <circle cx="50" cy="50" r="2.5" class="analog-dot"/>
+          </svg>
+        </div>
+      </div>
+    </article>
+
+    <!-- Notes -->
+    <article class="widget glass" data-widget="notes" id="w-notes">
+      <div class="widget-head"><span class="widget-title">Заметки</span></div>
+      <textarea id="notes-area" class="notes-area" placeholder="Что у тебя на уме?" rows="4"></textarea>
+    </article>
+
+    <!-- Quote -->
+    <article class="widget glass" data-widget="quote" id="w-quote">
+      <div class="widget-head"><span class="widget-title">Настроение</span></div>
+      <p class="quote-text" id="quote-text">Нажми, чтобы сменить вайб</p>
+    </article>
+
+    <!-- Pomodoro -->
+    <article class="widget glass" data-widget="timer" id="w-timer">
+      <div class="widget-head"><span class="widget-title">Фокус</span></div>
+      <div class="timer-body">
+        <svg viewBox="0 0 120 120" class="timer-svg">
+          <circle cx="60" cy="60" r="52" class="timer-track"/>
+          <circle cx="60" cy="60" r="52" class="timer-progress" id="timer-progress"/>
+        </svg>
+        <div class="timer-time" id="timer-display">25:00</div>
+        <div class="timer-controls">
+          <button class="pill-btn" data-timer="25">25</button>
+          <button class="pill-btn" data-timer="5">5</button>
+          <button class="pill-btn" data-timer="15">15</button>
+          <button class="pill-btn accent" id="timer-toggle">▶</button>
+        </div>
+      </div>
+    </article>
+
+    <!-- Audio -->
+    <article class="widget glass" data-widget="audio" id="w-audio">
+      <div class="widget-head"><span class="widget-title">Звуки</span></div>
+      <div class="audio-body">
+        <div class="audio-row"><label>Дождь</label><input type="range" min="0" max="100" value="0" id="sl-rain" /></div>
+        <div class="audio-row"><label>Ветер</label><input type="range" min="0" max="100" value="0" id="sl-wind" /></div>
+        <div class="audio-row"><label>Гул</label><input type="range" min="0" max="100" value="0" id="sl-hum" /></div>
+      </div>
+    </article>
+
+  </div>
+</main>
+
+<!-- Bottom Sheet -->
+<div id="sheet-backdrop" class="sheet-backdrop"></div>
+<aside id="settings-sheet" class="settings-sheet glass">
+  <div class="sheet-handle"></div>
+  <div class="sheet-tabs">
+    <button class="sheet-tab active" data-tab="widgets">Виджеты</button>
+    <button class="sheet-tab" data-tab="city">Город</button>
+    <button class="sheet-tab" data-tab="scene">Пейзаж</button>
+  </div>
+
+  <div class="sheet-panel active" data-panel="widgets">
+    <div class="toggle-list">
+      <label class="toggle-row"><span>Погода</span><input type="checkbox" class="toggle" data-toggle="weather" checked /></label>
+      <label class="toggle-row"><span>Часы</span><input type="checkbox" class="toggle" data-toggle="clock" checked /></label>
+      <label class="toggle-row"><span>Заметки</span><input type="checkbox" class="toggle" data-toggle="notes" checked /></label>
+      <label class="toggle-row"><span>Цитата</span><input type="checkbox" class="toggle" data-toggle="quote" checked /></label>
+      <label class="toggle-row"><span>Таймер</span><input type="checkbox" class="toggle" data-toggle="timer" checked /></label>
+      <label class="toggle-row"><span>Звуки</span><input type="checkbox" class="toggle" data-toggle="audio" checked /></label>
+    </div>
+    <div class="dev-badge">@farmideveloper</div>
+  </div>
+
+  <div class="sheet-panel" data-panel="city">
+    <div class="search-wrap">
+      <input type="text" id="city-search" placeholder="Поиск города или деревни..." autocomplete="off" />
+      <div id="city-results" class="city-results"></div>
+    </div>
+    <button class="pill-btn wide" id="btn-geo">📍 Определить по геолокации</button>
+    <div class="toggle-row mt">
+      <span>Реальная погода (Авто)</span>
+      <input type="checkbox" class="toggle" id="weather-mode-toggle" checked />
+    </div>
+    <div class="dev-badge">@farmideveloper</div>
+  </div>
+
+  <div class="sheet-panel" data-panel="scene">
+    <div class="scene-options">
+      <button class="scene-card active" data-scene="city">🏙️ Мегаполис</button>
+      <button class="scene-card" data-scene="village">🏡 Деревня</button>
+      <button class="scene-card" data-scene="sky">🌌 Чистое небо</button>
+    </div>
+    <div class="manual-weather">
+      <span class="mini-label">Ручной вайб</span>
+      <div class="manual-weather-btns">
+        <button class="pill-btn" data-weather="rain">🌧</button>
+        <button class="pill-btn" data-weather="snow">❄️</button>
+        <button class="pill-btn" data-weather="sun">☀️</button>
+        <button class="pill-btn" data-weather="cloudy">☁️</button>
+        <button class="pill-btn" data-weather="night">🌙</button>
+      </div>
+    </div>
+    <div class="dev-badge">@farmideveloper</div>
+  </div>
+</aside>
+
+<script src="js/scene-canvas.js"></script>
+<script src="js/weather-api.js"></script>
+<script src="js/audio-engine.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
